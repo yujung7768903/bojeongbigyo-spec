@@ -17,7 +17,7 @@ a{color:#1E1B17}a:hover{color:#E9467C}
 main:has(input[value="syn"]:checked) label[data-tab="syn"]{background:#1E1B17;color:#FFFFFF;border-color:#1E1B17!important}main:has(input[value="syn"]:checked) ol[data-list]>li:not([data-t~="syn"]){display:none!important}main:has(input[value="day"]:checked) label[data-tab="day"]{background:#1E1B17;color:#FFFFFF;border-color:#1E1B17!important}main:has(input[value="day"]:checked) ol[data-list]>li:not([data-t~="day"]){display:none!important}main:has(input[value="inf"]:checked) label[data-tab="inf"]{background:#1E1B17;color:#FFFFFF;border-color:#1E1B17!important}main:has(input[value="inf"]:checked) ol[data-list]>li:not([data-t~="inf"]){display:none!important}main:not(:has(input:checked)) label[data-tab="all"],main:has(input[value="all"]:checked) label[data-tab="all"]{background:#1E1B17;color:#FFFFFF;border-color:#1E1B17!important}label[data-tab]:focus-within{outline:2px solid #E9467C;outline-offset:2px}
 </style>
 </helmet>
-<div style="overflow: hidden; background: #FFFFFF; color: #1E1B17; font-family: 'SUIT', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+<div style="height: 5777px; display: flex; flex-direction: column; overflow: clip; background: #FFFFFF; color: #1E1B17; font-family: 'SUIT', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
 <header style="display: flex; align-items: center; justify-content: space-between; padding: clamp(6px, 3.77px + 0.571vw, 12px) clamp(16px, 7.09px + 2.286vw, 40px)">
 <a href="#top" aria-label="보정비교 홈" style="display: flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 64 64" style="display: block; flex-shrink: 0"><rect width="64" height="64" rx="14" fill="#1f1b18"/>
   <rect x="12" y="17" width="10" height="30" rx="2.5" fill="#f8f7f5"/>
@@ -25,7 +25,7 @@ main:has(input[value="syn"]:checked) label[data-tab="syn"]{background:#1E1B17;co
   <rect x="42" y="17" width="10" height="30" rx="2.5" fill="#f8f7f5"/></svg><span style="font-size: clamp(17px, 16.26px + 0.190vw, 19px); font-weight: 800; letter-spacing: -0.02em">보정비교</span></a>
 <a href="#login" style="display: flex; align-items: center; min-height: 44px; text-decoration: none"><span style="display: flex; align-items: center; height: clamp(36px, 33.03px + 0.762vw, 44px); padding: 0 clamp(14px, 11.77px + 0.571vw, 20px); border-radius: 10px; background: #F1F1F0; color: #1E1B17; font-size: clamp(14px, 13.63px + 0.095vw, 15px); font-weight: 600">로그인</span></a>
 </header>
-<main id="top" style="max-width: 1040px; box-sizing: border-box; margin: 0 auto; padding: clamp(24px, 12.11px + 3.048vw, 56px) 0 clamp(56px, 41.14px + 3.810vw, 96px); display: flex; flex-direction: column">
+<main id="top" style="max-width: 1040px; box-sizing: border-box; margin: 0 auto; padding: clamp(24px, 12.11px + 3.048vw, 56px) 0 0; display: flex; flex-direction: column; width: 100%; flex: 1 0 auto">
 <div style="padding: 0 clamp(16px, 14.51px + 0.381vw, 20px)">
 <h1 style="margin: 0; font-size: clamp(25px, 19.43px + 1.429vw, 40px); line-height: 1.35; font-weight: 700; letter-spacing: -0.035em; word-break: keep-all">보정 업체</h1>
 </div>
@@ -349,10 +349,8 @@ main:has(input[value="syn"]:checked) label[data-tab="syn"]{background:#1E1B17;co
 </div>
 </li>
 </ol>
-<div style="display: flex; flex-direction: column; align-items: center; padding: 0 clamp(16px, 14.51px + 0.381vw, 20px); margin-top: clamp(32px, 23.09px + 2.286vw, 56px)">
-<a href="#sample" style="display: flex; align-items: center; justify-content: center; min-height: clamp(48px, 45.77px + 0.571vw, 54px); padding: 0 clamp(24px, 21.03px + 0.762vw, 32px); box-sizing: border-box; border-radius: clamp(10px, 8.51px + 0.381vw, 14px); font-size: clamp(15px, 14.63px + 0.095vw, 16px); font-weight: 700; text-decoration: none; background: #E9467C; color: #FFFFFF">보정비교 샘플받기</a>
-</div>
 </main>
+<div class="foot" style="position: sticky; bottom: 0; z-index: 2; background: #FFFFFF; border-top: 1px solid #DAD9D5"><div style="box-sizing: border-box; max-width: 1040px; margin: 0 auto; padding: 16px 20px 24px"><a href="#sample" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 12px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; background: #E9467C; color: #FFFFFF">보정비교 샘플받기</a></div></div>
 </div>
 </x-dc>
 
