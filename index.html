@@ -23,6 +23,7 @@
   nav button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; text-align: left; border-radius: 6px; }
   nav button:hover { background: var(--bg); }
   nav button[aria-current] { background: #FCE8EA; color: var(--accent); font-weight: 600; }
+  #groups { display: none; }
   .center { display: grid; grid-template: auto 1fr / minmax(0, 1fr); min-width: 0; min-height: 0; }
   .bar { display: flex; align-items: center; gap: 4px; padding: 6px 14px; background: #fff; border-bottom: 1px solid var(--line); }
   .bar button { flex: none; min-width: 32px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; }
@@ -71,6 +72,11 @@
     nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); }
     nav h2 { flex: none; margin: 0 4px 0 8px; }
     nav button, nav .sub { flex: none; width: auto; padding: 7px 10px; }
+    .proto nav { display: none; }
+    .proto #groups { display: flex; gap: 4px; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+    #groups button { flex: 1; min-height: 40px; border-radius: 6px; }
+    #groups [aria-current] { background: #FCE8EA; color: var(--accent); font-weight: 600; }
+    #where span { display: none; }
     .center { height: 78vh; }
     .web .center { height: auto; max-height: 78vh; }
     #stage { padding: 12px; }
@@ -88,6 +94,7 @@
 </header>
 <main>
   <nav aria-label="메뉴"></nav>
+  <div id="groups" role="navigation" aria-label="메뉴 묶음"></div>
   <section class="center" aria-label="화면">
     <div class="bar">
       <span id="where"></span>
@@ -128,7 +135,16 @@ for (const g of groups) {
   }));
 }
 
+// 휴대폰 프로토타입 모드에서 메뉴 대신 보인다
+$('#groups').append(...groups.map(g => {
+  const b = document.createElement('button');
+  b.textContent = g.group;
+  b.onclick = () => { id = g.items[0].id; show(); };
+  return b;
+}));
+
 function markMenu() {
+  groups.forEach((g, n) => $('#groups').children[n].toggleAttribute('aria-current', g.items.some(i => i.id === id)));
   for (const b of document.querySelectorAll('nav button')) {
     b.toggleAttribute('aria-current', b.dataset.id === id);
   }
@@ -171,7 +187,7 @@ function info() {
   history.replaceState(null, '', '#' + encodeURIComponent(`${device}:${id}`));
   for (const t of document.querySelectorAll('[role=tab]')) t.setAttribute('aria-selected', t.dataset.device === device);
   markMenu();
-  $('#where').textContent = `${groups.find(g => g.items.includes(item)).group} / ${item.name}`;
+  $('#where').replaceChildren(el('span', `${groups.find(g => g.items.includes(item)).group} / `), item.name);
   const ol = el('ol');
   item.items.forEach((d, n) => {
     const li = el('li', '', el('span', String(n + 1)), el('div', '', el('strong', d.t), d.d));
