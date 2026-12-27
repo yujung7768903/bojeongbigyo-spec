@@ -34,8 +34,7 @@
   #screen iframe { display: block; border: 0; transform-origin: 0 0; }
   .proto #screen.mobile { border-radius: 24px; }
   nav .sub { padding-left: 24px; font-size: 13px; }
-  header p { margin: 0 auto 0 0; color: var(--sub); font-size: 13px; }
-  #proto { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  #proto { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 600; }
   #proto i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #A5A19C; transition: background .15s; }
   #proto i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: translate .15s; }
   #proto[aria-checked=true] i { background: var(--accent); }
@@ -64,12 +63,16 @@
   aside { overflow-y: auto; padding: 16px 16px 32px; background: #fff; border-left: 1px solid var(--line); }
   @media (max-width: 900px) {
     body { display: block; height: auto; }
-    header { flex-wrap: wrap; gap: 0 16px; padding: 8px 12px 0; }
+    header { flex-wrap: wrap; gap: 4px 16px; padding: 8px 12px 0; }
+    #proto { min-height: 44px; padding: 0; }
+    [role=tablist] { order: 1; display: flex; width: 100%; }
+    [role=tab] { flex: 1; }
     main { display: block; }
     nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); }
     nav h2 { flex: none; margin: 0 4px 0 8px; }
     nav button, nav .sub { flex: none; width: auto; padding: 7px 10px; }
     .center { height: 78vh; }
+    .web .center { height: auto; max-height: 78vh; }
     #stage { padding: 12px; }
     aside { border: 0; border-top: 1px solid var(--line); }
   }
@@ -81,7 +84,6 @@
   <div role="tablist" aria-label="기기">
     <button role="tab" data-device="mobile">모바일</button><button role="tab" data-device="web">웹</button>
   </div>
-  <p>디자인 시안입니다. 실제 서비스가 아니며 입력한 내용은 어디에도 보내지 않습니다.</p>
   <button id="proto" role="switch" aria-checked="true">프로토타입 모드 <i aria-hidden="true"></i><b aria-hidden="true">on</b></button>
 </header>
 <main>
@@ -185,6 +187,7 @@ window.specScreen = next => { if (proto && next !== id && items.some(i => i.id =
 function show() {
   const item = items.find(i => i.id === id), q = [item.open && `open=${item.open}`, !proto && 'static'].filter(Boolean).join('&');
   document.body.classList.toggle('proto', proto);
+  document.body.classList.toggle('web', device === 'web');
   $('#proto').setAttribute('aria-checked', proto);
   $('#proto b').textContent = proto ? 'on' : 'off';
   info();
@@ -200,6 +203,7 @@ function show() {
     if (item.open === 'edit') { const p = w.document.querySelector('.s-edit .panel'); p.style.maxHeight = 'none'; p.style.flexShrink = 0; height = p.offsetHeight + 72; p.style.maxHeight = ''; }
     else if (!item.open) height = w.document.querySelector('x-dc > div').offsetHeight;
     fitting ? fit() : setScale(scale);
+    stage.scrollTo(0, 0);
     w.requestAnimationFrame(() => w.specMark(item.items));
   };
   f.src = `screens/${item.of ?? id}${device === 'mobile' ? 'Mobile' : ''}.html${q && '?' + q}`;
@@ -225,8 +229,13 @@ function setScale(next, cx = stage.clientWidth / 2, cy = stage.clientHeight / 2)
   const after = screen.getBoundingClientRect();
   stage.scrollBy(after.left + x * after.width - box.left - cx, after.top + y * after.height - box.top - cy);
 }
-// 프로토타입은 기기 화면 전체가, 정의서는 폭이 맞게
-const fit = () => { fitting = true; setScale(Math.min(1, (stage.clientWidth - 40) / SIZE[device][0], proto ? (stage.clientHeight - 40) / height : 1)); };
+const narrow = matchMedia('(max-width: 900px)');
+// 프로토타입은 기기 화면 전체가, 정의서와 좁은 창의 웹은 폭이 맞게
+const fit = () => {
+  fitting = true;
+  const pad = parseFloat(getComputedStyle(stage).paddingLeft) * 2, byHeight = proto && !(narrow.matches && device === 'web');
+  setScale(Math.min(1, (stage.clientWidth - pad) / SIZE[device][0], byHeight ? (stage.clientHeight - pad) / height : 1));
+};
 const zoom = (next, cx, cy) => { fitting = false; setScale(next, cx, cy); };
 
 $('#in').onclick = () => zoom(Math.floor(scale * 10 + 1.001) / 10);
