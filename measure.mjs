@@ -22,7 +22,7 @@ for (const [device, width, height] of [['mobile', 390, 844], ['web', 1440, 900]]
         if (!n.data.trim() || /^(STYLE|SCRIPT)$/.test(e.tagName) || skip(e) || !seen(e)) continue;
         const s = getComputedStyle(e), size = Math.round(parseFloat(s.fontSize) * 10) / 10, color = hex(s.color);
         const k = [size, s.fontWeight, color].join();
-        if (!text.has(k)) text.set(k, { t: cut(n.data), size, weight: +s.fontWeight, color });
+        if (!text.has(k)) text.set(k, { t: cut(n.data), size, weight: +s.fontWeight, color, line: Math.round(parseFloat(s.lineHeight) / parseFloat(s.fontSize) * 100) / 100 || undefined, spacing: Math.round(parseFloat(s.letterSpacing) / parseFloat(s.fontSize) * 1000) / 1000 || undefined });
         colors.add(color);
       }
       for (const e of root.querySelectorAll('a, button, label, input, textarea, span')) {

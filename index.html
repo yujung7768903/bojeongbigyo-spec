@@ -53,6 +53,7 @@
   #desc td + td { padding-left: 10px; }
   #desc td:first-child { word-break: keep-all; }
   #desc td:not(:first-child) { white-space: nowrap; }
+  #desc small { display: block; color: var(--sub); font-size: 12px; }
   .chip { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid #0002; border-radius: 3px; vertical-align: -1px; }
   #desc p { margin: 0; color: var(--sub); word-break: keep-all; }
   #desc ol { list-style: none; margin: 14px 0 0; padding: 0; }
@@ -138,9 +139,9 @@ const el = (tag, text, ...kids) => { const e = document.createElement(tag); if (
 const marks = i => frame?.contentDocument?.querySelectorAll('.mark').forEach(m => m.classList.toggle('on', +m.dataset.n === i));
 
 const COMMON = {
-  mobile: ['폭 390px 기준, 좌우 여백 16px.', '주요 버튼은 높이 52px, 둥글기 12px.'],
-  web: ['폭 1440px에서 잰 값. 글자와 여백은 창 폭에 따라 조금씩 줄어든다.', '본문 폭은 최대 1000px, 가운데 정렬.', '주요 버튼은 높이 56px.'],
-  both: ['글꼴은 SUIT 하나만 쓴다.', '흰 배경에 검정 글자. 분홍은 주요 버튼과 강조할 글자에만 쓴다.', '같은 분홍이라도 글자는 #DD4074, 버튼은 #E9467C로 나눈다.', '버튼 문구에 화살표 같은 장식 기호를 붙이지 않는다.', '라벨과 안내 문장은 꼭 필요한 것만 둔다.'],
+  both: ['기본 배경 #FFFFFF, 기본 글자 #1E1B17, 보조 글자 #625F5B.', '주요 버튼: 배경 #E9467C, 글자 #FFFFFF. 강조 글자: #DD4074.'],
+  mobile: ['기준 폭 390px, 좌우 여백 16px.', '헤더 높이 56px, 로그인 버튼 높이 36px.', '주요 버튼: 높이 52px, 둥글기 12px.'],
+  web: ['기준 폭 1440px. 글자와 여백은 창 폭에 따라 clamp()로 줄어든다.', '헤더 높이 68px, 좌우 여백 40px, 로그인 버튼 높이 44px.', '주요 버튼: 높이 56px, 둥글기 14px.'],
 };
 const ROLE = {
   '#FFFFFF': '배경', '#1E1B17': '본문 글자, 검정 버튼', '#625F5B': '보조 글자', '#DAD9D5': '구분선, 테두리', '#E9467C': '주요 버튼, 선택 표시', '#DD4074': '강조 글자', '#FFF6F8': '고른 항목 배경', '#FCE8EA': '연한 분홍',
@@ -155,7 +156,7 @@ function designInfo(item) {
   return [
     el('h3', '디자인'),
     el('h4', '레이아웃'), list(item.layout.flatMap(l => (typeof l === 'string' ? l : l[0] === device ? l[1] : []))),
-    el('h4', '글자'), table(d.text.map(x => [x.t, `${x.size}px`, `굵기 ${x.weight}`, [chip(x.color), x.color]])),
+    el('h4', '글자'), list(['글꼴: SUIT Variable', '대체 글꼴: Apple SD Gothic Neo, Noto Sans KR, sans-serif']), table(d.text.map(x => [[x.t, el('small', [x.line && `줄 간격 ${x.line}`, x.spacing && `자간 ${x.spacing}em`].filter(Boolean).join(', '))], `${x.size}px`, `굵기 ${x.weight}`, [chip(x.color), x.color]])),
     ...(d.box.length ? [el('h4', '버튼과 입력칸'), table(d.box.map(x => [x.t, `높이 ${x.h}px`, `둥글기 ${x.radius}px`, x.bg && x.bg !== '#FFFFFF' ? [chip(x.bg), x.bg] : [chip(x.line), '테두리']]))] : []),
     el('h4', '색상'), table(d.colors.map(c => [[chip(c), c], ROLE[c] ?? ''])),
     el('h4', '모든 화면 공통'), list([...COMMON.both, ...COMMON[device]]),
