@@ -60,11 +60,11 @@ async function openLogin() {
     }
   }, true);
 }
-// 샘플 받는 방법: 블라인드(3곳, 5곳) 또는 업체 선택
+// 샘플 받는 방법: 블라인드 또는 업체 선택
 async function openStart() {
   if ($('.s-start')) return;
-  const sheet = await fromScreen('Start', '.s-start'), pick = $('#pick', sheet), n5 = $('#n5', sheet);
-  pick.checked = S.mode === 'pick'; n5.checked = !!S.five;
+  const sheet = await fromScreen('Start', '.s-start'), pick = $('#pick', sheet);
+  pick.checked = S.mode === 'pick';
   root.append(sheet);
   document.documentElement.classList.add('lock');
   tell('Start');
@@ -73,8 +73,8 @@ async function openStart() {
     if (a) { e.preventDefault(); e.stopPropagation(); }
     if (e.target === sheet || a?.getAttribute('aria-label') === '닫기') { sheet.remove(); document.documentElement.classList.remove('lock'); return tell(id); }
     if (!a) return;
-    for (const k of ['up', 'req', 'verified', 'agree1', 'agree2', 'paid', 'back']) delete S[k]; // 새 요청
-    S.mode = pick.checked ? 'pick' : 'blind'; S.five = n5.checked;
+    for (const k of ['up', 'req', 'verified', 'agree1', 'agree2', 'paid', 'back', 'five']) delete S[k]; // 새 요청
+    S.mode = pick.checked ? 'pick' : 'blind';
     go(pick.checked ? 'Pick' : 'ReqPhoto');
   }, true);
 }
@@ -179,8 +179,11 @@ const setup = {
     const done = phoneAuth();
     if (S.tel) $('#tel').value = S.tel;
     if (S.verified) done();
-    bill();
-    $$('.foot a span').forEach(e => { e.textContent = `${count()}개 업체 샘플받기`; });
+    const five = $('#five'), show = () => { bill(); $$('.foot a span').forEach(e => { e.textContent = `${count()}개 업체 샘플받기`; }); };
+    five.checked = S.mode !== 'pick' && !!S.five;
+    five.onchange = () => { S.five = five.checked; save(); show(); };
+    if (S.mode === 'pick') $('.extra').style.display = 'none'; // 업체 수를 이미 골랐다
+    show();
     leave.ReqCheck = () => { if (!S.verified) { toast('휴대폰 번호를 먼저 인증해 주세요'); $('#tel').focus(); return false; } };
   },
   Pick() {
