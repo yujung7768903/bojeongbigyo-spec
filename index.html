@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>보정비교 화면 정의서</title>
+<style>
+  @font-face { font-family: SUIT; src: url(assets/SUIT-Variable.woff2) format('woff2'); font-weight: 100 900; }
+  :root { --line: #DAD9D5; --bg: #F7F7F6; --ink: #1E1B17; --sub: #625F5B; --accent: #DD4074; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr; color: var(--ink); background: var(--bg); font: 14px/1.5 SUIT, -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  header { display: flex; align-items: center; gap: 24px; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 15px; margin: 0; }
+  [role=tab] { padding: 13px 18px; color: var(--sub); border-bottom: 2px solid transparent; }
+  [role=tab][aria-selected=true] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+  main { display: grid; grid-template-columns: 240px minmax(0, 1fr) 360px; min-height: 0; }
+  nav { overflow-y: auto; padding: 8px 10px 24px; background: #fff; border-right: 1px solid var(--line); }
+  nav h2 { font-size: 12px; font-weight: 600; color: var(--sub); margin: 16px 10px 4px; }
+  nav button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; text-align: left; border-radius: 6px; }
+  nav button:hover { background: var(--bg); }
+  nav button[aria-current] { background: #FCE8EA; color: var(--accent); font-weight: 600; }
+  .center { display: grid; grid-template: auto 1fr / minmax(0, 1fr); min-width: 0; min-height: 0; }
+  .bar { display: flex; align-items: center; gap: 4px; padding: 6px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+  .bar button { flex: none; min-width: 32px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; }
+  .bar button:hover { background: var(--bg); }
+  .bar button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+  #zoom { width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+  #stage { overflow: auto; overscroll-behavior: none; padding: 20px; background: #eae7e3; }
+  #screen { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 1px 8px #0002; overflow: clip; }
+  #screen iframe { display: block; border: 0; transform-origin: 0 0; }
+  .proto #screen.mobile { border-radius: 24px; }
+  nav .sub { padding-left: 24px; font-size: 13px; }
+  header p { margin: 0 auto 0 0; color: var(--sub); font-size: 13px; }
+  #proto { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  #proto i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #A5A19C; transition: background .15s; }
+  #proto i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: translate .15s; }
+  #proto[aria-checked=true] i { background: var(--accent); }
+  #proto[aria-checked=true] i::after { translate: 18px; }
+  #proto b { width: 24px; text-align: left; }
+  #where { margin-right: auto; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body:not(.proto) #reset { display: none; }
+  #desc h2 { margin: 0 0 4px; font-size: 17px; }
+  #desc h3 { margin: 28px 0 0; padding-top: 16px; border-top: 2px solid var(--ink); font-size: 15px; }
+  #desc h4 { margin: 18px 0 0; font-size: 13px; color: var(--sub); }
+  #desc ul { margin: 6px 0 0; padding-left: 18px; word-break: keep-all; }
+  #desc ul li + li { margin-top: 4px; }
+  #desc table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  #desc td { padding: 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  #desc td + td { padding-left: 10px; }
+  #desc td:first-child { word-break: keep-all; }
+  #desc td:not(:first-child) { white-space: nowrap; }
+  .chip { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid #0002; border-radius: 3px; vertical-align: -1px; }
+  #desc p { margin: 0; color: var(--sub); word-break: keep-all; }
+  #desc ol { list-style: none; margin: 14px 0 0; padding: 0; }
+  #desc ol li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); word-break: keep-all; }
+  #desc ol li > span { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; text-align: center; line-height: 22px; }
+  #desc ol li strong { display: block; }
+  body:not(.proto) #desc ol li:hover > span { background: var(--accent); }
+  aside { overflow-y: auto; padding: 16px 16px 32px; background: #fff; border-left: 1px solid var(--line); }
+  @media (max-width: 900px) {
+    body { display: block; height: auto; }
+    header { flex-wrap: wrap; gap: 0 16px; padding: 8px 12px 0; }
+    main { display: block; }
+    nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); }
+    nav h2 { flex: none; margin: 0 4px 0 8px; }
+    nav button, nav .sub { flex: none; width: auto; padding: 7px 10px; }
+    .center { height: 78vh; }
+    #stage { padding: 12px; }
+    aside { border: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>보정비교 화면 정의서</h1>
+  <div role="tablist" aria-label="기기">
+    <button role="tab" data-device="mobile">모바일</button><button role="tab" data-device="web">웹</button>
+  </div>
+  <p>디자인 시안입니다. 실제 서비스가 아니며 입력한 내용은 어디에도 보내지 않습니다.</p>
+  <button id="proto" role="switch" aria-checked="true">프로토타입 모드 <i aria-hidden="true"></i><b aria-hidden="true">on</b></button>
+</header>
+<main>
+  <nav aria-label="메뉴"></nav>
+  <section class="center" aria-label="화면">
+    <div class="bar">
+      <span id="where"></span>
+      <button id="reset">처음부터</button>
+      <button id="out" aria-label="축소">−</button>
+      <span id="zoom"></span>
+      <button id="in" aria-label="확대">+</button>
+      <button id="fit">화면 맞춤</button>
+    </div>
+    <div id="stage" tabindex="0"><div id="screen"></div></div>
+  </section>
+  <aside>
+    <div id="desc" tabindex="0"></div>
+  </aside>
+</main>
+<script type="module">
+const $ = s => document.querySelector(s);
+const SIZE = { mobile: [390, 844], web: [1440, 900] };
+const [groups, design] = await Promise.all(['screens.json', 'design.json'].map(async f => (await fetch(f)).json()));
+const items = groups.flatMap(g => g.items);
+const stage = $('#stage'), screen = $('#screen');
+
+let [device, id] = decodeURIComponent(location.hash.slice(1)).split(':');
+if (!SIZE[device]) device = 'mobile';
+if (!items.some(i => i.id === id)) id = items[0].id;
+let proto = true, scale = 1, fitting = true, height = 0, frame;
+
+for (const g of groups) {
+  const h = document.createElement('h2');
+  h.textContent = g.group;
+  $('nav').append(h, ...g.items.map(i => {
+    const b = document.createElement('button');
+    b.textContent = i.name;
+    b.dataset.id = i.id;
+    if (i.sub) b.className = 'sub';
+    b.onclick = () => { id = i.id; show(); };
+    return b;
+  }));
+}
+
+function markMenu() {
+  for (const b of document.querySelectorAll('nav button')) {
+    b.toggleAttribute('aria-current', b.dataset.id === id);
+  }
+  const b = $('nav [aria-current]'), n = $('nav'); // 페이지가 아니라 메뉴만 스크롤한다
+  n.scrollTop += Math.min(0, b.getBoundingClientRect().top - n.getBoundingClientRect().top - 8) + Math.max(0, b.getBoundingClientRect().bottom - n.getBoundingClientRect().bottom + 8);
+  n.scrollLeft += Math.min(0, b.getBoundingClientRect().left - n.getBoundingClientRect().left - 8) + Math.max(0, b.getBoundingClientRect().right - n.getBoundingClientRect().right + 8);
+}
+
+const el = (tag, text, ...kids) => { const e = document.createElement(tag); if (text) e.textContent = text; e.append(...kids); return e; };
+const marks = i => frame?.contentDocument?.querySelectorAll('.mark').forEach(m => m.classList.toggle('on', +m.dataset.n === i));
+
+const COMMON = {
+  mobile: ['폭 390px 기준, 좌우 여백 16px.', '주요 버튼은 높이 52px, 둥글기 12px.'],
+  web: ['폭 1440px에서 잰 값. 글자와 여백은 창 폭에 따라 조금씩 줄어든다.', '본문 폭은 최대 1000px, 가운데 정렬.', '주요 버튼은 높이 56px.'],
+  both: ['글꼴은 SUIT 하나만 쓴다.', '흰 배경에 검정 글자. 분홍은 주요 버튼과 강조할 글자에만 쓴다.', '같은 분홍이라도 글자는 #DD4074, 버튼은 #E9467C로 나눈다.', '버튼 문구에 화살표 같은 장식 기호를 붙이지 않는다.', '라벨과 안내 문장은 꼭 필요한 것만 둔다.'],
+};
+const ROLE = {
+  '#FFFFFF': '배경', '#1E1B17': '본문 글자, 검정 버튼', '#625F5B': '보조 글자', '#DAD9D5': '구분선, 테두리', '#E9467C': '주요 버튼, 선택 표시', '#DD4074': '강조 글자', '#FFF6F8': '고른 항목 배경', '#FCE8EA': '연한 분홍',
+  '#F1F1F0': '연한 회색 버튼', '#E6E4E0': '누를 수 없는 버튼', '#F7F7F6': '하단 정보 배경', '#FAFAF9': '사진 올리는 칸 배경', '#8A8681': '체크박스 테두리', '#A5A19C': '강도 점 테두리, 꺼진 토글',
+  '#F2EBDE': '사진 자리 배경, 비교 카드', '#D3CBBD': '비교 카드 테두리', '#6F7682': '2위 리본', '#8F6B47': '3위 리본', '#FEE500': '카카오 버튼', '#191919': '카카오 버튼 글자',
+};
+const chip = c => { const i = el('i'); i.className = 'chip'; i.style.background = c; return i; };
+const list = texts => el('ul', '', ...texts.map(t => el('li', t)));
+const table = rows => el('table', '', ...rows.map(r => el('tr', '', ...r.map(c => el('td', '', ...[c].flat())))));
+function designInfo(item) {
+  const d = design[item.id][device];
+  return [
+    el('h3', '디자인'),
+    el('h4', '레이아웃'), list(item.layout.flatMap(l => (typeof l === 'string' ? l : l[0] === device ? l[1] : []))),
+    el('h4', '글자'), table(d.text.map(x => [x.t, `${x.size}px`, `굵기 ${x.weight}`, [chip(x.color), x.color]])),
+    ...(d.box.length ? [el('h4', '버튼과 입력칸'), table(d.box.map(x => [x.t, `높이 ${x.h}px`, `둥글기 ${x.radius}px`, x.bg && x.bg !== '#FFFFFF' ? [chip(x.bg), x.bg] : [chip(x.line), '테두리']]))] : []),
+    el('h4', '색상'), table(d.colors.map(c => [[chip(c), c], ROLE[c] ?? ''])),
+    el('h4', '모든 화면 공통'), list([...COMMON.both, ...COMMON[device]]),
+  ];
+}
+
+// 설명만 바꾼다. 프로토타입에서 화면을 넘기면 이것만 따라간다
+function info() {
+  const item = items.find(i => i.id === id);
+  history.replaceState(null, '', '#' + encodeURIComponent(`${device}:${id}`));
+  for (const t of document.querySelectorAll('[role=tab]')) t.setAttribute('aria-selected', t.dataset.device === device);
+  markMenu();
+  $('#where').textContent = `${groups.find(g => g.items.includes(item)).group} / ${item.name}`;
+  const ol = el('ol');
+  item.items.forEach((d, n) => {
+    const li = el('li', '', el('span', String(n + 1)), el('div', '', el('strong', d.t), d.d));
+    li.onmouseenter = () => { if (!proto) marks(n); };
+    li.onmouseleave = () => marks(-1);
+    ol.append(li);
+  });
+  $('#desc').replaceChildren(el('h2', item.name), el('p', item.desc), el('h3', '플로우'), ol, ...designInfo(item));
+  $('aside').scrollTo(0, 0);
+}
+window.specScreen = next => { if (proto && next !== id && items.some(i => i.id === next)) { id = next; info(); } };
+
+function show() {
+  const item = items.find(i => i.id === id), q = [item.open && `open=${item.open}`, !proto && 'static'].filter(Boolean).join('&');
+  document.body.classList.toggle('proto', proto);
+  $('#proto').setAttribute('aria-checked', proto);
+  $('#proto b').textContent = proto ? 'on' : 'off';
+  info();
+  screen.className = device;
+  const f = frame = Object.assign(document.createElement('iframe'), { title: `${item.name} 화면` });
+  height = SIZE[device][1];
+  f.onload = async () => {
+    if (f !== frame) return;
+    const w = f.contentWindow;
+    await w.specReady;
+    if (f !== frame || f.contentWindow !== w) return;
+    if (proto) return window.specScreen(currentScreen(w));
+    if (item.open === 'edit') { const p = w.document.querySelector('.s-edit .panel'); p.style.maxHeight = 'none'; p.style.flexShrink = 0; height = p.offsetHeight + 72; p.style.maxHeight = ''; }
+    else if (!item.open) height = w.document.querySelector('x-dc > div').offsetHeight;
+    fitting ? fit() : setScale(scale);
+    w.requestAnimationFrame(() => w.specMark(item.items));
+  };
+  f.src = `screens/${item.of ?? id}${device === 'mobile' ? 'Mobile' : ''}.html${q && '?' + q}`;
+  screen.replaceChildren(f);
+  fitting ? fit() : setScale(scale);
+  stage.scrollTo(0, 0);
+}
+const currentScreen = w => {
+  const file = w.location.pathname.match(/([A-Za-z]+?)(Mobile)?\.html$/)[1], open = new URLSearchParams(w.location.search).get('open');
+  return (open && items.find(i => i.of === file && i.open === open)?.id) || file;
+};
+
+// cx, cy: 확대·축소할 때 제자리에 둘 지점 (stage 기준, 기본은 가운데)
+function setScale(next, cx = stage.clientWidth / 2, cy = stage.clientHeight / 2) {
+  const box = stage.getBoundingClientRect(), before = screen.getBoundingClientRect();
+  const x = (box.left + cx - before.left) / (before.width || 1), y = (box.top + cy - before.top) / (before.height || 1);
+  scale = Math.min(3, Math.max(0.1, next));
+  const w = SIZE[device][0];
+  Object.assign(screen.style, { width: w * scale + 'px', height: height * scale + 'px' });
+  Object.assign(frame.style, { width: w + 'px', height: height + 'px', transform: `scale(${scale})` });
+  $('#zoom').textContent = Math.round(scale * 100) + '%';
+  $('#fit').setAttribute('aria-pressed', fitting);
+  const after = screen.getBoundingClientRect();
+  stage.scrollBy(after.left + x * after.width - box.left - cx, after.top + y * after.height - box.top - cy);
+}
+// 프로토타입은 기기 화면 전체가, 정의서는 폭이 맞게
+const fit = () => { fitting = true; setScale(Math.min(1, (stage.clientWidth - 40) / SIZE[device][0], proto ? (stage.clientHeight - 40) / height : 1)); };
+const zoom = (next, cx, cy) => { fitting = false; setScale(next, cx, cy); };
+
+$('#in').onclick = () => zoom(Math.floor(scale * 10 + 1.001) / 10);
+$('#out').onclick = () => zoom(Math.ceil(scale * 10 - 1.001) / 10);
+$('#fit').onclick = fit;
+$('#proto').onclick = () => { proto = !proto; fitting = true; show(); };
+$('#reset').onclick = () => { sessionStorage.removeItem('proto'); id = items[0].id; show(); };
+new ResizeObserver(() => fitting && frame && fit()).observe(stage);
+stage.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  const box = stage.getBoundingClientRect();
+  zoom(scale * Math.exp(-e.deltaY / 200), e.clientX - box.left, e.clientY - box.top);
+}, { passive: false });
+
+for (const t of document.querySelectorAll('[role=tab]')) t.onclick = () => { device = t.dataset.device; fitting = true; show(); };
+
+show();
+</script>
+</body>
+</html>
